@@ -8,7 +8,7 @@ from flask_swagger import swagger
 from flask_cors import CORS
 from utils import APIException, generate_sitemap
 from admin import setup_admin
-from models import db, User, People, Planet, Favorite
+from models import db, User, Character, Planet, Favorite
 
 app = Flask(__name__)
 app.url_map.strict_slashes = False
@@ -42,13 +42,13 @@ CURRENT_USER_ID = 1
 
 @app.route('/people', methods=['GET'])
 def get_all_people():
-    people = People.query.all()
+    people = Character.query.all()
     return jsonify([person.serialize() for person in people]), 200
 
 
 @app.route('/people/<int:people_id>', methods=['GET'])
 def get_one_person(people_id):
-    person = People.query.get(people_id)
+    person = Character.query.get(people_id)
     if person is None:
         return jsonify({"error": "Person not found"}), 404
     return jsonify(person.serialize()), 200
@@ -94,11 +94,11 @@ def add_favorite_planet(planet_id):
 
 @app.route('/favorite/people/<int:people_id>', methods=['POST'])
 def add_favorite_people(people_id):
-    person = People.query.get(people_id)
+    person = Character.query.get(people_id)
     if person is None:
         return jsonify({"error": "Person not found"}), 404
 
-    new_favorite = Favorite(user_id=CURRENT_USER_ID, people_id=people_id)
+    new_favorite = Favorite(user_id=CURRENT_USER_ID, character_id=people_id)
     db.session.add(new_favorite)
     db.session.commit()
     return jsonify(new_favorite.serialize()), 200
@@ -117,7 +117,7 @@ def delete_favorite_planet(planet_id):
 
 @app.route('/favorite/people/<int:people_id>', methods=['DELETE'])
 def delete_favorite_people(people_id):
-    favorite = Favorite.query.filter_by(user_id=CURRENT_USER_ID, people_id=people_id).first()
+    favorite = Favorite.query.filter_by(user_id=CURRENT_USER_ID, character_id=people_id).first()
     if favorite is None:
         return jsonify({"error": "Favorite not found"}), 404
 
